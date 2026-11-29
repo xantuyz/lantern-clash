@@ -4,81 +4,63 @@
 
 Built for the make.fun bounty: https://make.fun/bounty/best-two-player-fighting-game-20261129-1200
 
-# LANTERN CLASH — Two-Player Fighting Game
+# LANTERN CLASH — Duel of the Last Lights
 
-A browser-based, two-player fighting game with AI opponents, keyboard controls, and LAN multiplayer.
+A complete two-player fighting game that runs offline in a desktop browser
+from its own static files. Two fighters duel on a lantern-lit pier:
+**Koba, the Ember Smith** (slow, long reach, armoured heavy swings) versus
+**Sari, the Tide Dancer** (fast, short reach, chained hits and a dashing
+special). Best of 3 rounds, 60 seconds a round, first to 2 round wins.
 
-## Features
+Repo: https://github.com/xantuyz/lantern-clash
 
-- **Local 2P:** Player 1 (WASD + F/G) vs Player 2 (Arrows + ,/.)
-- **AI Opponent:** Choose between three difficulty levels: Easy, Medium, or Hard
-- **LAN Multiplayer:** Host or join over your local network
-- **Game Modes:** Best of 3 or Best of 5 rounds
-- **Game Controls:** Jump, punch, kick, block, dash, and special moves
-- **Real-time Combat:** Health bars, timer, round system, and damage numbers
-- **Audio:** Procedurally generated sound effects
-- **Retro Visuals:** Pixel-art inspired lantern-lit arena
+## How to play
 
-## How to Play
+Open `game/index.html` through any static server (for example
+`node serve.ts`, then http://localhost:8080) and press Enter.
 
-### Local 2-Player
+- **Player 1 (Koba):** `A` / `D` move, `W` jump, `S` block, `F` light,
+  `G` heavy, `H` special (needs a full meter), `R` ember toss.
+- **Player 2 (Sari):** `←` / `→` move, `↑` jump, `↓` block, `,` light,
+  `.` heavy, `/` special (needs a full meter), `M` tide lash.
+- **Everyone:** `Enter` start, `P` pause, `R` rematch after a match,
+  `U` mute.
 
-1. Open `index.html` in your browser (or run the server below)
-2. Click **"Player vs Player"**
-3. Fight!
+Leave player 2 alone for five seconds and the CPU takes over, so the game
+also plays solo.
 
-### Controls
+## The match-up
 
-| Player 1 | Player 2 |
-|----------|----------|
-| Move: A/D | Move: ←/→ |
-| Jump: W | Jump: ↑ |
-| Punch: F | Punch: , |
-| Kick: G | Kick: . |
-| Block: S | Block: ↓ |
-| Dash: E | Dash: / |
-| Special: Q | Special: RShift |
+- **Koba** hits far and hard: his Ember Arc reaches 120 px for 12 damage,
+  and his Ember Quake shockwave rolls both ways for 20. Light hits cannot
+  stagger him mid-swing (armour). He is slow, and his big swings recover
+  slowly — punish them.
+- **Sari** is fast and chains: hits landed inside a short window add
+  damage (up to +3), and her Tide Rush dashes through the opponent with
+  brief invulnerability, landing up to three slashes. She must get close:
+  her kick only reaches 55 px.
+- Meter builds when you land hits, take hits, or block. Blocking takes
+  1 chip damage. Hitstop freezes the action briefly on every clean hit;
+  simultaneous weapon swings clash in a big spark and shove both
+  fighters apart.
 
-### AI Opponent
+## Screenshots
 
-1. Click **"Player vs AI"**
-2. Select difficulty: Easy, Medium, or Hard
-3. Fight the AI!
+The four screenshots in `screenshots/` are real renders of this code,
+staged deterministically (`game/src/shots.js`, seed 7): open the game at
+`?shot=clash&seed=7` (and `versus`, `special`, `ko`) and capture the frame
+once `window.__shotReady` is true.
 
-### LAN Multiplayer
+## Files
 
-1. Run the server: `deno run -A main.ts`
-2. Share your local IP with a friend
-3. One player clicks **"Host Game"**, the other clicks **"Join Game"** and enters the host's code
-
-## Tech Stack
-
-- **Frontend:** HTML5 Canvas, CSS, JavaScript
-- **Backend:** Deno, TypeScript, WebSockets
-- **Audio:** Web Audio API
-
-## Project Structure
-
-```
-├── game/          # Game engine and logic
-├── screenshots/   # Game screenshots
-├── vendor/        # Third-party libraries
-├── index.html     # Main entry point
-├── main.ts        # Deno server for LAN play
-├── serve.ts       # Static file server
-└── shots.json     # Screenshot metadata
-```
-
-## Development
-
-```bash
-# Start the server
-deno run -A main.ts
-
-# Or serve statically
-deno run -A serve.ts
-```
-
-## License
-
-MIT
+- `game/index.html` + `game/src/` — the whole game, no libraries, no
+  network: `config.js` constants, `random.js` seeded RNG, `fighters.js`
+  the two fighters, `input.js` keyboard + input buffer, `combat.js`
+  hitboxes and hits, `round.js` the round state machine,
+  `world.js` the match, `ai.js` the CPU pilot, `audio.js` synthesised
+  sound, `render.js` all drawing, `shots.js` screenshot staging,
+  `main.js` boot and the fixed-step loop.
+- `main.ts` — hands the entry in (copies `game/` + `screenshots/`,
+  writes `dossier.json`).
+- `shots.json` — the four staged screenshots: `?shot=clash|versus|special|ko`
+  with `&seed=7`.
